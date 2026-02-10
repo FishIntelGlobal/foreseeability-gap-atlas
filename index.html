@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Foreseeability Gap Atlas — FishIntel Global</title>
+<meta name="description" content="The world's first evidence-grade maritime foreseeability intelligence system. Open access. Built for the industry.">
+<meta property="og:title" content="The Foreseeability Gap Atlas">
+<meta property="og:description" content="What was knowable. What was attributed. What didn't match.">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Code+Pro:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --midnight: #080c16;
+    --deep-navy: #0a0f1a;
+    --panel: #0f1524;
+    --panel-border: #1a2340;
+    --amber: #d4943a;
+    --amber-bright: #f5c242;
+    --amber-glow: rgba(212, 148, 58, 0.15);
+    --teal: #2dd4bf;
+    --teal-dim: #14b8a6;
+    --teal-glow: rgba(45, 212, 191, 0.1);
+    --red-alert: #ef4444;
+    --red-glow: rgba(239, 68, 68, 0.15);
+    --white: #ffffff;
+    --text-primary: #e8e4de;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'Source Code Pro', 'Consolas', monospace;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--midnight);
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--midnight);
+    color: var(--text-primary);
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* === NOISE OVERLAY === */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* === NAVIGATION === */
+  nav {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 100;
+    background: rgba(8, 12, 22, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--panel-border);
+    padding: 0.75rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-brand {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .nav-brand span { color: var(--amber); }
+
+  .nav-status {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--teal);
+    letter-spacing: 0.15em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-status::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* === SECTIONS === */
+  section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem 2rem;
+    position: relative;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* === HERO === */
+  .hero {
+    text-align: center;
+    padding: 8rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 800px;
+    height: 800px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse, rgba(212, 148, 58, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-overline {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.3s;
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.5s;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--amber), var(--amber-bright));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-family: var(--serif);
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--text-secondary);
+    max-width: 650px;
+    margin: 0 auto 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.7s;
+  }
+
+  .hero-line {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    margin: 0 auto 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.9s;
+  }
+
+  .hero-meta {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1.1s;
+  }
+
+  .hero-meta span { color: var(--text-secondary); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === SECTION HEADERS === */
+  .section-overline {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .section-title .amber {
+    color: var(--amber-bright);
+  }
+
+  .section-lead {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 720px;
+    margin-bottom: 3rem;
+    line-height: 1.75;
+  }
+
+  .section-lead strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .section-lead em {
+    color: var(--amber);
+    font-style: italic;
+  }
+
+  /* === THE PROBLEM SECTION === */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .problem-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+  }
+
+  .problem-card.gap::before { background: var(--amber); }
+  .problem-card.exist::before { background: var(--teal); }
+
+  .problem-card h3 {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--white);
+    margin-bottom: 0.75rem;
+  }
+
+  .problem-card p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* === CONVERGENCE CURVE === */
+  .curve-section {
+    background: var(--deep-navy);
+    border-top: 1px solid var(--panel-border);
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    padding: 2.5rem 2rem 2rem;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  .chart-title-block h3 {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    color: var(--white);
+    margin-bottom: 0.25rem;
+  }
+
+  .chart-title-block p {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 1.25rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .legend-dot.high { background: var(--amber-bright); }
+  .legend-dot.mod { background: var(--amber); opacity: 0.6; }
+  .legend-dot.low { background: var(--teal); }
+
+  canvas#convergenceCurve {
+    width: 100% !important;
+    height: 380px !important;
+  }
+
+  .chart-annotation {
+    text-align: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--panel-border);
+  }
+
+  .chart-annotation p {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--text-secondary);
+  }
+
+  .chart-annotation span {
+    color: var(--amber);
+  }
+
+  .chart-provenance {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    margin-top: 0.75rem;
+    line-height: 1.5;
+    font-style: normal;
+  }
+
+  /* === GAP MAP === */
+  .gap-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+
+  .gap-table thead th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .gap-table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(26, 35, 64, 0.5);
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+
+  .gap-table .case-id {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .risk-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .risk-badge.high {
+    background: var(--red-glow);
+    color: var(--red-alert);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .risk-badge.moderate {
+    background: var(--amber-glow);
+    color: var(--amber-bright);
+    border: 1px solid rgba(212, 148, 58, 0.3);
+  }
+
+  .risk-badge.low {
+    background: var(--teal-glow);
+    color: var(--teal);
+    border: 1px solid rgba(45, 212, 191, 0.2);
+  }
+
+  /* === METHODOLOGY SPINE === */
+  .spine {
+    position: relative;
+    padding-left: 3rem;
+    margin-top: 2rem;
+  }
+
+  .spine::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--teal), var(--teal-dim), rgba(45, 212, 191, 0.2));
+  }
+
+  .spine-node {
+    position: relative;
+    margin-bottom: 2rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    transition: border-color 0.3s ease;
+  }
+
+  .spine-node:hover {
+    border-color: var(--teal);
+  }
+
+  .spine-node::before {
+    content: '';
+    position: absolute;
+    left: -2.45rem;
+    top: 1.5rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.4);
+  }
+
+  .spine-node h4 {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber-bright);
+    margin-bottom: 0.4rem;
+  }
+
+  .spine-node p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .spine-stat {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    background: var(--teal-glow);
+    border: 1px solid rgba(45, 212, 191, 0.2);
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--teal);
+  }
+
+  /* === SAFETY LESSON CARDS === */
+  .lesson-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .lesson-header {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .lesson-header h3 {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .lesson-conditions {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: rgba(15, 21, 36, 0.7);
+    border-bottom: 1px solid var(--panel-border);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+  }
+
+  .condition-item span {
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .lesson-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .lesson-column {
+    padding: 1.5rem;
+  }
+
+  .lesson-column:first-child {
+    border-right: 1px solid var(--panel-border);
+  }
+
+  .lesson-column h4 {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .lesson-column h4.warning { color: var(--amber-bright); }
+  .lesson-column h4.lookout { color: var(--teal); }
+  .lesson-column h4.donts { color: var(--red-alert); }
+  .lesson-column h4.decision { color: var(--amber-bright); }
+
+  .lesson-column ul {
+    list-style: none;
+  }
+
+  .lesson-column li {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    padding: 0.4rem 0;
+    padding-left: 1.2rem;
+    position: relative;
+  }
+
+  .lesson-column li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .lesson-decision {
+    padding: 1.25rem 1.5rem;
+    background: rgba(212, 148, 58, 0.05);
+    border-top: 1px solid var(--panel-border);
+  }
+
+  .lesson-decision p {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .lesson-decision strong {
+    color: var(--amber-bright);
+    font-weight: 600;
+  }
+
+  /* === CLASSIFICATION === */
+  .class-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .class-card {
+    padding: 2rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    position: relative;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+
+  .class-card:hover { background: var(--panel); }
+
+  .class-card.ignored { border-left: 3px solid var(--red-alert); }
+  .class-card.fragmented { border-left: 3px solid var(--amber); }
+  .class-card.blocked { border-left: 3px solid var(--amber-bright); }
+  .class-card.uncertainty { border-left: 3px solid var(--teal); }
+
+  .class-card h3 {
+    font-family: var(--sans);
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .class-card.ignored h3 { color: var(--red-alert); }
+  .class-card.fragmented h3 { color: var(--amber); }
+  .class-card.blocked h3 { color: var(--amber-bright); }
+  .class-card.uncertainty h3 { color: var(--teal); }
+
+  .class-card p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* === 10X INTELLIGENCE LAYERS === */
+  .layers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .layer-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .layer-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--amber);
+  }
+
+  .layer-number {
+    font-family: var(--serif);
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(212, 148, 58, 0.08);
+    position: absolute;
+    top: -0.25rem;
+    right: 0.75rem;
+    line-height: 1;
+  }
+
+  .layer-card h3 {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+    position: relative;
+  }
+
+  .layer-card p {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    position: relative;
+  }
+
+  .layer-card .layer-tag {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+    text-transform: uppercase;
+  }
+
+  .layer-card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  /* === ARCHITECTURE DIAGRAM === */
+  .architecture {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    padding: 3rem;
+    margin-top: 2rem;
+    position: relative;
+  }
+
+  .arch-level {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .arch-level:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .arch-level-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .arch-level-badge {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .arch-level-badge.evidence {
+    background: var(--teal-glow);
+    color: var(--teal);
+    border: 1px solid rgba(45, 212, 191, 0.3);
+  }
+
+  .arch-level-badge.education {
+    background: var(--amber-glow);
+    color: var(--amber);
+    border: 1px solid rgba(212, 148, 58, 0.3);
+  }
+
+  .arch-level-badge.intelligence {
+    background: var(--red-glow);
+    color: var(--red-alert);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .arch-level-badge.open {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .arch-level h3 {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--white);
+  }
+
+  .arch-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .arch-item {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    padding: 0.4rem 0.85rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    color: var(--text-secondary);
+    transition: border-color 0.2s ease;
+  }
+
+  .arch-item:hover {
+    border-color: var(--text-muted);
+  }
+
+  /* === OPEN ACCESS === */
+  .access-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .access-block h3 {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .access-block.free h3 { color: var(--teal); }
+  .access-block.coming h3 { color: var(--amber-bright); }
+
+  .access-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .access-check {
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  .access-arrow {
+    color: var(--amber);
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  /* === CTA SECTION === */
+  .cta-section {
+    text-align: center;
+    padding: 8rem 2rem;
+    position: relative;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 600px;
+    height: 400px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse, rgba(212, 148, 58, 0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-section h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 2rem;
+    line-height: 1.2;
+  }
+
+  .cta-roles {
+    max-width: 650px;
+    margin: 0 auto 3rem;
+  }
+
+  .cta-role {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .cta-role:last-child { border-bottom: none; }
+
+  .cta-role-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber-bright);
+    width: 80px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .cta-statement {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--text-secondary);
+    margin-bottom: 3rem;
+  }
+
+  .cta-statement span { color: var(--amber-bright); }
+
+  .cta-contact {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .cta-contact a {
+    color: var(--teal);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(45, 212, 191, 0.3);
+    transition: border-color 0.2s ease;
+  }
+
+  .cta-contact a:hover { border-color: var(--teal); }
+
+  /* === FOOTER === */
+  footer {
+    padding: 2rem;
+    border-top: 1px solid var(--panel-border);
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  footer .footer-badges {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-badge {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .footer-badge.cc { color: var(--teal); border-color: rgba(45, 212, 191, 0.3); }
+  .footer-badge.bc { color: var(--amber); border-color: rgba(212, 148, 58, 0.3); }
+  .footer-badge.era { color: var(--text-secondary); border-color: var(--panel-border); }
+
+  /* === BIG STAT === */
+  .big-stat {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-top: 1px solid var(--panel-border);
+    border-bottom: 1px solid var(--panel-border);
+    background: var(--panel);
+  }
+
+  .big-stat-number {
+    font-family: var(--serif);
+    font-size: clamp(4rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--amber), var(--amber-bright));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .big-stat-label {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .big-stat-sub {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* === SCROLL REVEAL === */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 768px) {
+    section { padding: 4rem 1.25rem; }
+    .problem-grid, .class-grid, .layers-grid, .access-grid, .lesson-body {
+      grid-template-columns: 1fr;
+    }
+    .lesson-column:first-child { border-right: none; border-bottom: 1px solid var(--panel-border); }
+    .chart-header { flex-direction: column; gap: 0.75rem; }
+    .architecture { padding: 1.5rem; }
+    .gap-table { font-size: 0.8rem; }
+    .gap-table thead th, .gap-table tbody td { padding: 0.6rem 0.5rem; }
+    nav { padding: 0.75rem 1rem; }
+    .cta-role { flex-direction: column; gap: 0.25rem; }
+    .cta-role-label { text-align: left; width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-brand"><span>FIG</span> — FISHINTEL GLOBAL</div>
+  <div class="nav-status">OPEN ACCESS INITIATIVE</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-overline">Introducing</div>
+    <h1>The <span class="highlight">Foreseeability</span><br>Gap Atlas</h1>
+    <p class="hero-subtitle">What was knowable. What was attributed. What didn't match.</p>
+    <div class="hero-line"></div>
+    <p class="hero-meta">
+      <span>FishIntel Global</span> &nbsp;·&nbsp; University of Leeds &nbsp;·&nbsp; Open Access &nbsp;·&nbsp; CC-BY-4.0
+    </p>
+  </div>
+</section>
+
+<!-- BIG STAT -->
+<div class="big-stat reveal">
+  <div class="big-stat-number">7/10</div>
+  <div class="big-stat-label">Maritime incidents showed elevated risk conditions</div>
+  <div class="big-stat-sub">Based on data that was verifiable at the time of sailing. Not hindsight. Not modelling. The actual data that existed before these vessels left port.</div>
+</div>
+
+<!-- THE PROBLEM -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">The Problem</div>
+    <h2 class="section-title reveal">We investigate after the fact.<br>But we're asking the <span class="amber">wrong question.</span></h2>
+    <p class="section-lead reveal">When a fishing vessel gets into trouble, we investigate what happened. Reports get written. Causes get attributed. Files get closed. But there's a more important question that almost nobody asks: <em>was the information available to prevent this before it happened?</em> Not with hindsight. Not with AI. With the data that was already sitting there at the time.</p>
+
+    <div class="problem-grid">
+      <div class="problem-card gap reveal">
+        <h3>The Attribution Gap</h3>
+        <p>Official incident reports attribute causes after the event. But when we reconstruct the actual conditions using the same data that was available before departure, the official attribution frequently doesn't match what was knowable. That gap is the problem.</p>
+      </div>
+      <div class="problem-card gap reveal">
+        <h3>The Silence Before</h3>
+        <p>Weather data, sea state forecasts, tidal interactions — this information existed hours before every incident we've analysed. It was publicly available. It was precise enough to act on. The question is whether anyone looked, and if they did, whether it reached the person making the decision to sail.</p>
+      </div>
+      <div class="problem-card exist reveal">
+        <h3>What We've Done So Far</h3>
+        <p>We've reconstructed the weather and sea conditions for 44 UK fishing vessel incidents using ERA5 reanalysis data from the European Centre for Medium-Range Weather Forecasts. Exact timestamps. Exact coordinates. Wind, wave, gust, tide, visibility. Every reconstruction is blockchain-timestamped before publication.</p>
+      </div>
+      <div class="problem-card exist reveal">
+        <h3>What We're Building Now</h3>
+        <p>The first open-access, evidence-grade library that maps where maritime incidents were foreseeable and where they genuinely weren't. Free for the industry. Permanently. With practical safety lessons for every single case, written for working fishermen — not just regulators.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONVERGENCE CURVE -->
+<section class="curve-section">
+  <div class="container">
+    <div class="section-overline reveal">The Evidence</div>
+    <h2 class="section-title reveal">You can watch the risk <span class="amber">converging on the verified values</span></h2>
+    <p class="section-lead reveal">Each line below represents one incident from Batch 4. The final risk score for each case is the verified value from our ERA5 reconstruction. The trajectories illustrate how conditions typically build toward those verified endpoints — rising gradually then accelerating as the incident window approaches.</p>
+
+    <div class="chart-container reveal">
+      <div class="chart-header">
+        <div class="chart-title-block">
+          <h3>Risk Convergence — Batch 04</h3>
+          <p>10 UK MARITIME INCIDENTS · ERA5 RECONSTRUCTION · T-48H → T-0</p>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot high"></div> HIGH</div>
+          <div class="legend-item"><div class="legend-dot mod"></div> MODERATE</div>
+          <div class="legend-item"><div class="legend-dot low"></div> LOW</div>
+        </div>
+      </div>
+      <canvas id="convergenceCurve"></canvas>
+      <div class="chart-annotation">
+        <p>The data existed. The risk was climbing. <span>The question is why official attribution didn't match what was knowable.</span></p>
+        <p class="chart-provenance">Final risk scores are from verified ERA5 reconstruction at incident timestamp. Trajectory curves are illustrative of typical risk-building patterns. Full case-specific time-series data is available in the Atlas evidence packages.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAP MAP -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">Batch 04 — Case Evidence</div>
+    <h2 class="section-title reveal">Ten incidents. <span class="amber">Measured against the data that existed.</span></h2>
+    <p class="section-lead reveal">Every case in the Atlas carries a verified reconstruction. This is Batch 04 — ten UK maritime incidents where we've gone back to the actual weather data at the exact time and location and asked a simple question: <strong>what did the data say, and does the official report match it?</strong></p>
+
+    <div class="reveal" style="overflow-x:auto;">
+      <table class="gap-table">
+        <thead>
+          <tr>
+            <th>Case</th>
+            <th>Risk</th>
+            <th>Wind</th>
+            <th>Gusts</th>
+            <th>Waves</th>
+            <th>Wind &amp; Tide</th>
+            <th>What We Found</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="case-id">FIG-B4-008</td>
+            <td><span class="risk-badge high">HIGH 100%</span></td>
+            <td>30.6 kt</td>
+            <td>40.7 kt</td>
+            <td>3.8 m</td>
+            <td>WITH</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Gust speed of 40.7 kt against sustained wind of 30.6 kt. A 10-knot gust margin on top of already critical base conditions, and it was available before departure.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-010</td>
+            <td><span class="risk-badge high">HIGH 98%</span></td>
+            <td>23.8 kt</td>
+            <td>30.5 kt</td>
+            <td>3.3 m</td>
+            <td>WITH</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Marginal by any measure. The kind of conditions where experience matters — but the data was saying "be careful" loud and clear.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-004</td>
+            <td><span class="risk-badge moderate">MOD 58%</span></td>
+            <td>7.9 kt</td>
+            <td>—</td>
+            <td>1.0 m</td>
+            <td>CROSS</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Low wind, but a cross-tide situation created conditions worse than the wind speed alone would suggest.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-009</td>
+            <td><span class="risk-badge moderate">MOD 52%</span></td>
+            <td>13.1 kt</td>
+            <td>—</td>
+            <td>2.2 m</td>
+            <td>WITH</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Wave height appears disproportionate to the wind speed, suggesting additional factors such as swell. Wind data alone didn't tell the full story.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-001</td>
+            <td><span class="risk-badge moderate">MOD 49%</span></td>
+            <td>17.4 kt</td>
+            <td>—</td>
+            <td>1.0 m</td>
+            <td>WITH</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Wind was approaching the threshold for this class of vessel. Not extreme, but closer to the edge than it looked.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-003</td>
+            <td><span class="risk-badge moderate">MOD 48%</span></td>
+            <td>18.8 kt</td>
+            <td>—</td>
+            <td>1.0 m</td>
+            <td>WITH</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Sustained wind near the operational margin. Manageable in good conditions, but leaves no room for anything else to go wrong.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-007</td>
+            <td><span class="risk-badge moderate">MOD 41%</span></td>
+            <td>14.9 kt</td>
+            <td>—</td>
+            <td>0.8 m</td>
+            <td>WITH</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Moderate conditions overall. Not dangerous on their own, but other factors needed active attention.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-005</td>
+            <td><span class="risk-badge low">LOW 38%</span></td>
+            <td>16.4 kt</td>
+            <td>—</td>
+            <td>0.9 m</td>
+            <td>—</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Conditions within normal operating parameters. Whatever went wrong here, the weather wasn't the primary driver.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-002</td>
+            <td><span class="risk-badge low">LOW 13%</span></td>
+            <td>9.0 kt</td>
+            <td>—</td>
+            <td>0.4 m</td>
+            <td>—</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Benign conditions. The environmental data suggests weather was unlikely to be the primary risk factor — which is also important to document.</td>
+          </tr>
+          <tr>
+            <td class="case-id">FIG-B4-006</td>
+            <td><span class="risk-badge low">LOW 13%</span></td>
+            <td>6.8 kt</td>
+            <td>—</td>
+            <td>0.4 m</td>
+            <td>—</td>
+            <td style="color:var(--text-secondary);font-size:0.88rem">Calm conditions. The data suggests the environment was unlikely to be the primary factor. That's a finding too.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SAFETY LESSONS -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">Safety Lessons</div>
+    <h2 class="section-title reveal">Every case tells you <span class="amber">what to watch for</span></h2>
+    <p class="section-lead reveal">The Atlas isn't just evidence for regulators and lawyers. Every entry includes practical safety lessons written for the people who actually go to sea. Here's what they look like — one high-risk case and one moderate-risk case, showing the full breakdown.</p>
+
+    <!-- HIGH RISK LESSON -->
+    <div class="lesson-card reveal">
+      <div class="lesson-header">
+        <h3>CASE FIG-B4-008</h3>
+        <span class="risk-badge high">HIGH RISK — 100%</span>
+      </div>
+      <div class="lesson-conditions">
+        <div class="condition-item">Wind: <span>30.6 kt</span></div>
+        <div class="condition-item">Gusts: <span>40.7 kt</span></div>
+        <div class="condition-item">Waves: <span>3.8 m</span></div>
+        <div class="condition-item">Wind &amp; Tide: <span>WITH</span></div>
+        <div class="condition-item">Visibility: <span>Good</span></div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-column">
+          <h4 class="warning">⚠ What Went Wrong</h4>
+          <ul>
+            <li>Gust speed was 40.7 knots against a sustained wind of 30.6 knots — a difference of over 10 knots. That means the actual peak conditions were significantly worse than what the sustained wind reading suggested.</li>
+            <li>The base wind of 30.6 knots was already at the limit for most small fishing vessels. The gusts pushed it well beyond.</li>
+            <li>Visibility was good, which can create a false sense of security. The sea state was the danger, not the sightlines.</li>
+          </ul>
+        </div>
+        <div class="lesson-column">
+          <h4 class="lookout">🔍 What To Look For</h4>
+          <ul>
+            <li>Check the gust forecast, not just sustained wind. As a practical rule of thumb, when gusts significantly exceed the sustained wind, treat the gust speed as your planning wind — that's the condition your vessel will actually face.</li>
+            <li>30+ knots sustained with 40+ knot gusts is beyond safe limits for most vessels under 15 metres. Full stop.</li>
+            <li>Good visibility with high wind is deceptive. It can look fine from the harbour when conditions offshore are dangerous.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-column">
+          <h4 class="donts">✕ What Not To Do</h4>
+          <ul>
+            <li>Don't plan around sustained wind speed alone. The gust forecast is where the real risk lives, and it's almost always available.</li>
+            <li>Don't assume good visibility means safe conditions. They're two completely different things.</li>
+            <li>Don't rely on general weather summaries. They often omit gust factors and localised wave amplification that can make the difference.</li>
+          </ul>
+        </div>
+        <div class="lesson-column">
+          <h4 class="decision">The Decision Point</h4>
+          <ul>
+            <li>All of this data was available before departure. The conditions were building to dangerous levels hours before the incident actually happened.</li>
+            <li>The question every skipper should ask themselves: "If I know the wind is 30 knots with 40 knot gusts — what's my reason for going out?"</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lesson-decision">
+        <p><strong>Foreseeability classification:</strong> Data existed and was accessible. The conditions were knowable from publicly available forecast and reanalysis data at the time of sailing. This was not a case of missing data. The information was there.</p>
+      </div>
+    </div>
+
+    <!-- MODERATE RISK LESSON -->
+    <div class="lesson-card reveal">
+      <div class="lesson-header">
+        <h3>CASE FIG-B4-004</h3>
+        <span class="risk-badge moderate">MODERATE RISK — 58%</span>
+      </div>
+      <div class="lesson-conditions">
+        <div class="condition-item">Wind: <span>7.9 kt</span></div>
+        <div class="condition-item">Waves: <span>1.0 m</span></div>
+        <div class="condition-item">Wind &amp; Tide: <span>CROSS</span></div>
+        <div class="condition-item">Visibility: <span>—</span></div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-column">
+          <h4 class="warning">⚠ What Went Wrong</h4>
+          <ul>
+            <li>The wind was under 8 knots. On paper, that looks like nothing. But a cross-tide situation meant the actual sea conditions were significantly worse than the wind speed alone suggested.</li>
+            <li>The wind and wave data alone suggested benign conditions. The risk came from the interaction between wind direction and tidal flow — something that standard forecasts don't typically flag for small vessel operators.</li>
+          </ul>
+        </div>
+        <div class="lesson-column">
+          <h4 class="lookout">🔍 What To Look For</h4>
+          <ul>
+            <li>Cross-tide situations where wind and tidal flow create confused, unpredictable seas. This happens even at low wind speeds and it catches people out.</li>
+            <li>Low wind does not mean low risk. Tidal interactions, swell from distant weather systems, and harbour effects can all create dangerous conditions in light winds.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-column">
+          <h4 class="donts">✕ What Not To Do</h4>
+          <ul>
+            <li>Don't check wind speed alone and assume it tells you the whole story. It doesn't.</li>
+            <li>Don't ignore tidal state and direction when you're planning a trip. Wind and tide together determine what you'll actually face.</li>
+            <li>Don't assume moderate conditions are safe by default. The margins are often thinner than they appear.</li>
+          </ul>
+        </div>
+        <div class="lesson-column">
+          <h4 class="decision">The Decision Point</h4>
+          <ul>
+            <li>Conditions like these don't necessarily prevent sailing. But they require active awareness and a clear plan for what you'll do if things combine against you.</li>
+            <li>The question: "Do I know the tidal state, and have I thought about what happens if wind and tide interact badly where I'm going?"</li>
+          </ul>
+        </div>
+      </div>
+      <div class="lesson-decision">
+        <p><strong>Foreseeability classification:</strong> Data existed but was fragmented. The wind data was readily available, but the tidal interaction effects are not included in standard weather products aimed at small vessel operators. The information existed in separate places — it just wasn't joined up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLASSIFICATION -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">The Taxonomy</div>
+    <h2 class="section-title reveal">Four categories. <span class="amber">One question: was it knowable?</span></h2>
+    <p class="section-lead reveal">Every incident in the Atlas gets classified into one of four categories. This isn't opinion — it's a structured assessment based on what data existed, when it was available, and what happened to it. The taxonomy is what turns individual cases into systemic evidence.</p>
+
+    <div class="class-grid">
+      <div class="class-card ignored reveal">
+        <h3>Data Existed — Was Ignored</h3>
+        <p>The information needed to foresee the outcome was available, accessible, and clear enough to act on. Decision-makers had access to it and didn't use it. This is the most critical category in the Atlas, and the one that matters most for accountability.</p>
+      </div>
+      <div class="class-card fragmented reveal">
+        <h3>Data Existed — Was Fragmented</h3>
+        <p>The data was out there, but it was spread across multiple sources that nobody joined up. No single data point told the story on its own — but the combination did. This is a system design failure, not a human failure. The information existed. The integration didn't.</p>
+      </div>
+      <div class="class-card blocked reveal">
+        <h3>Data Existed — Incentives Blocked Action</h3>
+        <p>The data was available and understood. But economic pressure, authority gradients, scheduling demands, or institutional inertia got in the way. People knew the risk. They went anyway — because the incentives pushed them to. This is the hardest category to fix.</p>
+      </div>
+      <div class="class-card uncertainty reveal">
+        <h3>Data Did Not Exist — True Uncertainty</h3>
+        <p>The outcome was genuinely unforeseeable with the technology and data available at the time. These cases are just as important as the others, because they define the boundary of what we can reasonably expect. Not every incident is preventable, and the Atlas needs to be honest about that.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">The Methodology</div>
+    <h2 class="section-title reveal">How we do it. <span class="amber">Every step is auditable.</span></h2>
+    <p class="section-lead reveal">This is the evidence chain that sits behind every entry in the Atlas. It starts with the same data used by national weather services and ends with a blockchain timestamp that proves the analysis can't be backdated or modified. This is measurement, not interpretation.</p>
+
+    <div class="spine reveal">
+      <div class="spine-node">
+        <h4>ERA5 Reanalysis Data</h4>
+        <p>Our source is ECMWF — the European Centre for Medium-Range Weather Forecasts. This is the same data that national weather services around the world use. It's publicly archived and independently accessible. Nobody owns it and nobody can alter it.</p>
+      </div>
+      <div class="spine-node">
+        <h4>Temporal Precision</h4>
+        <p>We reconstruct conditions at the exact timestamp of the incident. Not a daily average. Not a regional summary. The actual conditions at that specific hour, matched to the reported incident time from the MAIB report.</p>
+      </div>
+      <div class="spine-node">
+        <h4>Spatial Resolution</h4>
+        <p>0.25° grid resolution, which works out to roughly 31km. That means we're looking at the conditions centred on the actual incident coordinates — not a weather station 50 miles up the coast.</p>
+      </div>
+      <div class="spine-node">
+        <h4>Multi-Parameter Analysis</h4>
+        <p>We don't just check wind speed. We look at sustained wind, gust factor, wave height, wind-versus-tide interaction, and visibility. The interaction between these factors is often where the real risk lives — and it's routinely left out of standard weather attribution.</p>
+      </div>
+      <div class="spine-node">
+        <h4>Risk Classification</h4>
+        <p>Each case is scored against calibrated safety thresholds for the vessel class and operating conditions. The result is a HIGH, MODERATE, or LOW classification with a documented scoring methodology that anyone can examine and challenge.</p>
+      </div>
+      <div class="spine-node">
+        <h4>Cryptographic Verification</h4>
+        <p>Every completed analysis is SHA-256 hashed and timestamped on the Polygon blockchain before publication. That means it can't be backdated. It can't be modified after the fact. And it can't be altered to fit any particular narrative. The timestamp is the proof.</p>
+        <div class="spine-stat">96.4% reconstruction consistency · 2,885 backtested conditions · 7 years of UK coastal data</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTELLIGENCE LAYERS -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">Beyond a Library</div>
+    <h2 class="section-title reveal">Seven things the industry <span class="amber">has never had</span></h2>
+    <p class="section-lead reveal">The Atlas starts as an evidence library. But evidence on its own just sits there. Here's what we're building on top of it — seven intelligence layers that turn static data into something the industry can actually use. All of it open access, free for the maritime community.</p>
+
+    <div class="layers-grid">
+      <div class="layer-card reveal">
+        <div class="layer-number">01</div>
+        <h3>Decision Replay Engine</h3>
+        <p>For every case in the Atlas, you'll be able to scrub through the 48 hours before the incident and watch the risk building in real time. See the exact moment conditions crossed the danger threshold. See how many hours of warning existed. Experience what foreseeability actually looks like.</p>
+        <div class="layer-tag">Experience foreseeability</div>
+      </div>
+
+      <div class="layer-card reveal">
+        <div class="layer-number">02</div>
+        <h3>Pattern Engine</h3>
+        <p>Individual cases prove individual foreseeability. But when the same condition signature shows up across multiple incidents — the same wind range, the same gust factor, the same vessel class — that's systemic proof. The Pattern Engine connects cases automatically and shows where the same problem keeps recurring.</p>
+        <div class="layer-tag">Systemic proof</div>
+      </div>
+
+      <div class="layer-card reveal">
+        <div class="layer-number">03</div>
+        <h3>Counterfactual Calculator</h3>
+        <p>For every case: what's the smallest change that would have made a difference? A 4-hour delay. A different route. A different departure window. Using the same ERA5 data, we can show what conditions looked like at alternative times and locations — evidence-grade proof that simple decisions had enormous consequences.</p>
+        <div class="layer-tag">Minimum viable intervention</div>
+      </div>
+
+      <div class="layer-card reveal">
+        <div class="layer-number">04</div>
+        <h3>Port Risk Profiles</h3>
+        <p>Location-specific risk calendars for UK fishing ports, built from 7 years of ERA5 data. When is your port most dangerous? What combination of factors drives the risk? What month, what tide, what wind direction? This is the kind of local knowledge that should be available to every skipper, not just the ones who've been doing it for 30 years.</p>
+        <div class="layer-tag">Prospective safety</div>
+      </div>
+
+      <div class="layer-card reveal">
+        <div class="layer-number">05</div>
+        <h3>Condition Comparator</h3>
+        <p>Put in today's forecast — or any set of conditions — and the Atlas instantly shows you matching historical cases. Not a prediction. Not a forecast. Just a straightforward answer: "In similar conditions, here's what has happened before." That's decision support you can trust because it's based on evidence, not algorithms.</p>
+        <div class="layer-tag">Decision support</div>
+      </div>
+
+      <div class="layer-card reveal">
+        <div class="layer-number">06</div>
+        <h3>Regulatory Gap Tracker</h3>
+        <p>The MAIB makes safety recommendations. Some get implemented. Many don't. The Regulatory Gap Tracker follows every recommendation across Atlas cases and asks the simplest question: has it been done yet, and how long has it been waiting? Accountability that creates real institutional pressure for change.</p>
+        <div class="layer-tag">Accountability engine</div>
+      </div>
+
+      <div class="layer-card full-width reveal">
+        <div class="layer-number">07</div>
+        <h3>Annual State of Foreseeability Report</h3>
+        <p>Once a year, we publish the numbers. Total cases analysed. Percentage that were foreseeable. Average warning time that existed before each incident. Recommendations tracked and implemented. New patterns identified. A single benchmark report that the maritime industry can reference, challenge, and build on. The kind of report people wait for.</p>
+        <div class="layer-tag">The industry benchmark</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">System Architecture</div>
+    <h2 class="section-title reveal">Three layers. <span class="amber">One open foundation.</span></h2>
+
+    <div class="architecture reveal">
+      <div class="arch-level">
+        <div class="arch-level-header">
+          <div class="arch-level-badge evidence">Evidence Layer</div>
+          <h3>Verified reconstructions</h3>
+        </div>
+        <div class="arch-items">
+          <div class="arch-item">ERA5 Reconstructions</div>
+          <div class="arch-item">Foreseeability Classifications</div>
+          <div class="arch-item">Blockchain Verification</div>
+          <div class="arch-item">Evidence Packages</div>
+          <div class="arch-item">MAIB Report Analysis</div>
+        </div>
+      </div>
+
+      <div class="arch-level">
+        <div class="arch-level-header">
+          <div class="arch-level-badge education">Education Layer</div>
+          <h3>Practical safety lessons</h3>
+        </div>
+        <div class="arch-items">
+          <div class="arch-item">What Went Wrong</div>
+          <div class="arch-item">What to Look For</div>
+          <div class="arch-item">What Not to Do</div>
+          <div class="arch-item">The Decision Point</div>
+          <div class="arch-item">Skipper-Validated</div>
+        </div>
+      </div>
+
+      <div class="arch-level">
+        <div class="arch-level-header">
+          <div class="arch-level-badge intelligence">Intelligence Layer</div>
+          <h3>Systems beyond any existing library</h3>
+        </div>
+        <div class="arch-items">
+          <div class="arch-item">Decision Replay</div>
+          <div class="arch-item">Pattern Engine</div>
+          <div class="arch-item">Counterfactuals</div>
+          <div class="arch-item">Port Risk Profiles</div>
+          <div class="arch-item">Condition Comparator</div>
+          <div class="arch-item">Regulatory Tracker</div>
+          <div class="arch-item">Annual Report</div>
+        </div>
+      </div>
+
+      <div class="arch-level">
+        <div class="arch-level-header">
+          <div class="arch-level-badge open">Open Access</div>
+          <h3>Free for the industry. Permanently.</h3>
+        </div>
+        <div class="arch-items">
+          <div class="arch-item">CC-BY-4.0 Licence</div>
+          <div class="arch-item">Open API</div>
+          <div class="arch-item">Student Research Programme</div>
+          <div class="arch-item">Expert Advisory Board</div>
+          <div class="arch-item">GitHub Repository</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT YOU GET -->
+<section>
+  <div class="container">
+    <div class="section-overline reveal">Open Access</div>
+    <h2 class="section-title reveal">What the industry gets. <span class="amber">For free.</span></h2>
+    <p class="section-lead reveal">If foreseeability evidence sits behind a paywall, it defeats the entire purpose. The point is accountability — and accountability has to be accessible. The Atlas stays open. Permanently.</p>
+
+    <div class="access-grid reveal">
+      <div class="access-block free">
+        <h3>Available Now</h3>
+        <div class="access-item"><span class="access-check">✓</span> Full incident reconstructions with ERA5 data</div>
+        <div class="access-item"><span class="access-check">✓</span> Risk classifications with documented methodology</div>
+        <div class="access-item"><span class="access-check">✓</span> Safety lesson cards for published batches</div>
+        <div class="access-item"><span class="access-check">✓</span> Evidence packages for each published batch</div>
+        <div class="access-item"><span class="access-check">✓</span> Blockchain verification for every entry</div>
+        <div class="access-item"><span class="access-check">✓</span> Creative Commons CC-BY-4.0 licence</div>
+        <div class="access-item"><span class="access-check">✓</span> Licenced for citation in legal, regulatory, and academic work</div>
+      </div>
+      <div class="access-block coming">
+        <h3>Building Next</h3>
+        <div class="access-item"><span class="access-arrow">→</span> Expert-validated entries with advisory board review</div>
+        <div class="access-item"><span class="access-arrow">→</span> Interactive Decision Replay Engine</div>
+        <div class="access-item"><span class="access-arrow">→</span> Port Risk Profiles for UK harbours</div>
+        <div class="access-item"><span class="access-arrow">→</span> Condition Comparator tool</div>
+        <div class="access-item"><span class="access-arrow">→</span> API access for researchers and insurers</div>
+        <div class="access-item"><span class="access-arrow">→</span> Student research programme outputs</div>
+        <div class="access-item"><span class="access-arrow">→</span> Cross-industry expansion (aviation, rail, healthcare)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="reveal">We're building this in the open.<br>We need your expertise.</h2>
+
+    <div class="cta-roles reveal">
+      <div class="cta-role">
+        <span class="cta-role-label">Experts</span>
+        Former MAIB investigators, surveyors, insurers, maritime lawyers, safety officers — your job is quality assurance
+      </div>
+      <div class="cta-role">
+        <span class="cta-role-label">Students</span>
+        Research teams studying safety, risk, engineering, law, or data science — real-world research with publishable outputs
+      </div>
+      <div class="cta-role">
+        <span class="cta-role-label">Skippers</span>
+        Working fishermen who know what it's actually like out there — your operational insight is essential
+      </div>
+      <div class="cta-role">
+        <span class="cta-role-label">Industry</span>
+        Anyone who believes safety evidence should be accessible, not locked in filing cabinets
+      </div>
+    </div>
+
+    <p class="cta-statement reveal">This isn't a product launch.<br><span>It's a standard being born.</span></p>
+
+    <p class="cta-contact reveal">
+      <a href="mailto:jason@fishintelglobal.com">jason@fishintelglobal.com</a> &nbsp;·&nbsp; jasongething.substack.com
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-badges">
+    <span class="footer-badge cc">CC-BY-4.0</span>
+    <span class="footer-badge bc">BLOCKCHAIN VERIFIED</span>
+    <span class="footer-badge era">ERA5 / ECMWF</span>
+  </div>
+  <p>FishIntel Global · University of Leeds · 2026</p>
+  <p style="margin-top:0.5rem">Verification Wallet: 0x352C97a8e550942186f1A497e532027CB4583605</p>
+</footer>
+
+<!-- CHART.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+// === SCROLL REVEAL ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// === CONVERGENCE CURVE ===
+const ctx = document.getElementById('convergenceCurve').getContext('2d');
+
+const timeLabels = [];
+for (let i = 48; i >= 0; i -= 4) { timeLabels.push(`T-${i}h`); }
+
+function generateCurve(finalRisk, volatility, rampStart) {
+  const points = [];
+  const steps = 13;
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    let base;
+    if (t < rampStart) {
+      base = finalRisk * 0.15 + (Math.random() - 0.5) * volatility;
+    } else {
+      const rampProgress = (t - rampStart) / (1 - rampStart);
+      base = finalRisk * (0.15 + 0.85 * Math.pow(rampProgress, 1.3));
+      base += (Math.random() - 0.5) * volatility * (1 - rampProgress * 0.5);
+    }
+    points.push(Math.max(2, Math.min(100, base)));
+  }
+  points[points.length - 1] = finalRisk;
+  return points;
+}
+
+const cases = [
+  { id: 'B4-008', risk: 100, color: '#f5c242', volatility: 6, ramp: 0.3 },
+  { id: 'B4-010', risk: 98,  color: '#f5c242', volatility: 5, ramp: 0.35 },
+  { id: 'B4-004', risk: 58,  color: 'rgba(212,148,58,0.6)', volatility: 5, ramp: 0.4 },
+  { id: 'B4-009', risk: 52,  color: 'rgba(212,148,58,0.55)', volatility: 4, ramp: 0.45 },
+  { id: 'B4-001', risk: 49,  color: 'rgba(212,148,58,0.5)', volatility: 4, ramp: 0.5 },
+  { id: 'B4-003', risk: 48,  color: 'rgba(212,148,58,0.45)', volatility: 4, ramp: 0.45 },
+  { id: 'B4-007', risk: 41,  color: 'rgba(212,148,58,0.4)', volatility: 3, ramp: 0.55 },
+  { id: 'B4-005', risk: 38,  color: '#2dd4bf', volatility: 3, ramp: 0.6 },
+  { id: 'B4-002', risk: 13,  color: 'rgba(45,212,191,0.6)', volatility: 2, ramp: 0.7 },
+  { id: 'B4-006', risk: 13,  color: 'rgba(45,212,191,0.5)', volatility: 2, ramp: 0.75 },
+];
+
+const datasets = cases.map(c => ({
+  label: c.id,
+  data: generateCurve(c.risk, c.volatility, c.ramp),
+  borderColor: c.color,
+  borderWidth: c.risk > 70 ? 2.5 : 1.5,
+  pointRadius: 0,
+  pointHoverRadius: 4,
+  tension: 0.4,
+  fill: false,
+}));
+
+datasets.push({
+  label: 'Elevated Risk Threshold',
+  data: new Array(13).fill(40),
+  borderColor: 'rgba(239, 68, 68, 0.3)',
+  borderWidth: 1,
+  borderDash: [6, 4],
+  pointRadius: 0,
+  pointHoverRadius: 0,
+  fill: false,
+});
+
+new Chart(ctx, {
+  type: 'line',
+  data: { labels: timeLabels, datasets },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: 'rgba(10, 15, 26, 0.95)',
+        borderColor: 'rgba(26, 35, 64, 0.8)',
+        borderWidth: 1,
+        titleFont: { family: "'Source Code Pro', monospace", size: 11 },
+        bodyFont: { family: "'Source Code Pro', monospace", size: 11 },
+        titleColor: '#94a3b8',
+        bodyColor: '#e8e4de',
+        padding: 12,
+        displayColors: true,
+        boxWidth: 8,
+        boxHeight: 8,
+        callbacks: {
+          label: function(ctx) {
+            if (ctx.dataset.label === 'Elevated Risk Threshold') return null;
+            return `${ctx.dataset.label}: ${Math.round(ctx.parsed.y)}%`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(26, 35, 64, 0.5)', lineWidth: 0.5 },
+        ticks: {
+          font: { family: "'Source Code Pro', monospace", size: 10 },
+          color: '#64748b',
+        },
+        border: { color: 'rgba(26, 35, 64, 0.8)' }
+      },
+      y: {
+        min: 0, max: 105,
+        grid: { color: 'rgba(26, 35, 64, 0.3)', lineWidth: 0.5 },
+        ticks: {
+          font: { family: "'Source Code Pro', monospace", size: 10 },
+          color: '#64748b',
+          callback: v => v + '%',
+          stepSize: 20,
+        },
+        border: { color: 'rgba(26, 35, 64, 0.8)' }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
